@@ -266,7 +266,7 @@ mvn package              # gera target/DiscordKitBridge-1.5.0.jar (JDK 25)
 
 Veja `TESTING.md` para o roteiro de testes dentro do jogo.
 
-## Kit Inicial (1.5.0)
+## Kit Inicial (1.4.0)
 
 Kit entregue automaticamente, **sem Shulker Box** (só os itens de dentro) e **sem passar pelo bot do Discord**.
 
@@ -286,3 +286,6 @@ Este projeto faz parte do ecossistema **Asthen**, um conjunto de plugins e ferra
 - [DiscordKitBridge](https://github.com/ElbsxS1/DiscordKitBridge)
 - [Lobby-Guard](https://github.com/ElbsxS1/Lobby-Guard)
 - [BOT-ASTHEN](https://github.com/contatorzlkz-prog/BOT-ASTHEN)
+
+## Cores na bigorna (1.5.0)
+Jogadores Java podem colorir nomes de item na bigorna escrevendo `&a`, `&l`, `&#ff8800` (ou `§a`), como no Bedrock. Permissão `discordkitbridge.colornames` (padrão: todos); config em `color-names`. Veja `CONFIG.md`.
