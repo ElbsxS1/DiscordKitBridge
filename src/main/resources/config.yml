@@ -93,6 +93,17 @@ starter-kit:
   # Mensagem no chat (& = cor). Vazio = sem mensagem.
   message: "&aVocê recebeu o &lKit Inicial&a!"
 
+color-names:
+  # Cores nos nomes de item na bigorna (Java). No Bedrock o § já funciona; no Java o cliente não deixa digitar §,
+  # então o jogador escreve &a, &l, &#ff8800 (ou §a) ao renomear e o plugin converte. Permissão: discordkitbridge.colornames.
+  enabled: true
+  # Aceita cores hexadecimais (&#rrggbb)
+  hex: true
+  # Aceita &k (texto embaralhado)
+  allow-magic: false
+  # false = o nome não fica em itálico (padrão de item renomeado é itálico)
+  italic: false
+
 logs:
   # Alterar este valor exige reiniciar o servidor.
   enabled: true

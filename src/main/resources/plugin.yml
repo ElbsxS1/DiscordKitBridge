@@ -56,3 +56,6 @@ permissions:
   discordkitbridge.claim:
     description: Receber kits pendentes com /dk claim
     default: true
+  discordkitbridge.colornames:
+    description: Usar códigos de cor (&a, &#ff8800) ao renomear itens na bigorna
+    default: true

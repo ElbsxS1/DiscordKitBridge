@@ -24,7 +24,7 @@ Para **compilar**: JDK 25 e Maven (ou use o GitHub Actions deste repositório, q
 
 ## Instalação
 
-1. Baixe `DiscordKitBridge-1.4.0.jar` (aba *Actions* → último build → *Artifacts*, ou compile com `mvn package`).
+1. Baixe `DiscordKitBridge-1.5.0.jar` (aba *Actions* → último build → *Artifacts*, ou compile com `mvn package`).
 2. Coloque na pasta `plugins/` do servidor e reinicie.
 3. Abra `plugins/DiscordKitBridge/config.yml`:
    - O plugin gera um **token forte** em `bridge.secret` na primeira execução. Copie-o para o bot.
@@ -261,7 +261,7 @@ Faça backup de `kits/` e `data/`.
 
 ```bash
 ./scripts/run-tests.sh   # 100 testes, só JDK (sem servidor, sem Maven)
-mvn package              # gera target/DiscordKitBridge-1.4.0.jar (JDK 25)
+mvn package              # gera target/DiscordKitBridge-1.5.0.jar (JDK 25)
 ```
 
 Veja `TESTING.md` para o roteiro de testes dentro do jogo.
@@ -286,3 +286,6 @@ Este projeto faz parte do ecossistema **Asthen**, um conjunto de plugins e ferra
 - [DiscordKitBridge](https://github.com/ElbsxS1/DiscordKitBridge)
 - [Lobby-Guard](https://github.com/ElbsxS1/Lobby-Guard)
 - [BOT-ASTHEN](https://github.com/contatorzlkz-prog/BOT-ASTHEN)
+
+## Cores na bigorna (1.5.0)
+Jogadores Java podem colorir nomes de item na bigorna escrevendo `&a`, `&l`, `&#ff8800` (ou `§a`), como no Bedrock. Permissão `discordkitbridge.colornames` (padrão: todos); config em `color-names`. Veja `CONFIG.md`.

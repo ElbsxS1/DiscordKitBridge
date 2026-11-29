@@ -36,3 +36,15 @@ Depois de editar: `/dk reload` (o `logs.enabled` exige reiniciar).
 | `starter-kit.first-time-only` | `true` | Ao entrar / entrar pelo aldeão, só recebe quem nunca recebeu (salvo em `data/starter-received.txt`). Morrer entrega sempre. `false` = a cada entrada |
 | `starter-kit.drop-if-full` | `true` | O que não couber cai aos pés do jogador (só ele pega); `false` = se perde |
 | `starter-kit.message` | `&aVocê recebeu o &lKit Inicial&a!` | Mensagem no chat; vazio = sem mensagem |
+
+
+## `color-names` (cores na bigorna, Java)
+
+| Chave | Padrão | O que faz |
+|---|---|---|
+| `color-names.enabled` | `true` | Liga/desliga o recurso |
+| `color-names.hex` | `true` | Aceita `&#rrggbb` |
+| `color-names.allow-magic` | `false` | Aceita `&k` (texto embaralhado) |
+| `color-names.italic` | `false` | `false` = nome sem itálico |
+
+Códigos: cores `&0`–`&9`, `&a`–`&f`; formatos `&l` negrito, `&m` riscado, `&n` sublinhado, `&o` itálico; `&r` reseta. `§` também é aceito. Permissão: `discordkitbridge.colornames` (padrão: todos). Vale após `/dk reload`.
