@@ -103,3 +103,11 @@ Minecraft. Estes itens só se confirmam no servidor:
 - [ ] Bot: o `/kits` do bot **não** lista o Kit_Inicial; um pedido do Discord por `Kit_Inicial` volta *kit não encontrado* e nada é entregue.
 - [ ] `plugins/DiscordKitBridge/data/outbox.json` e a pasta `pending` não ganham nada por causa do Kit Inicial.
 - [ ] `starter-kit.enabled: false` + `/dk reload` → ninguém recebe, e o bot continua sem enxergar o kit.
+
+
+## 1.5.0 — Cores na bigorna (teste no jogo)
+1. Num servidor com o plugin, pegue um item e abra uma bigorna.
+2. Renomeie para `&aVerde &lNegrito &#ff8800Laranja`: o resultado deve aparecer colorido, sem os códigos, sem itálico.
+3. Renomeie para `Pão & Cia`: deve ficar exatamente assim.
+4. Tire a permissão `discordkitbridge.colornames` do jogador (ou `color-names.enabled: false` + `/dk reload`): o nome fica com os códigos como texto.
+5. Pegue o item colorido, abra de novo a bigorna sem renomear: a cor se mantém.

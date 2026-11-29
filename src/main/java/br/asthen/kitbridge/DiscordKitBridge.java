@@ -8,6 +8,7 @@ import br.asthen.kitbridge.bukkit.PlatformManager;
 import br.asthen.kitbridge.bukkit.StarterKitService;
 import br.asthen.kitbridge.core.StarterKitReceived;
 import br.asthen.kitbridge.core.StarterKitSettings;
+import br.asthen.kitbridge.listener.ColorNamesListener;
 import br.asthen.kitbridge.listener.StarterKitListener;
 import br.asthen.kitbridge.commands.KitCommand;
 import br.asthen.kitbridge.core.DeliveryEvent;
@@ -115,6 +116,7 @@ public final class DiscordKitBridge extends JavaPlugin {
         starterKit = new StarterKitService(this, receivedStore);
         starterListener = new StarterKitListener(this);
         Bukkit.getPluginManager().registerEvents(starterListener, this);
+        Bukkit.getPluginManager().registerEvents(new ColorNamesListener(this), this);
         StarterKitSettings ss = starterSettings;
         getLogger().info("Kit Inicial \"" + ss.name() + "\": " + (ss.enabled() ? "ativo" : "desativado") + ", " + already + " jogador(es) já receberam"
                 + (kits.get(ss.name()).isEmpty() && ss.enabled() ? " (ainda não cadastrado: use /dk create " + ss.name() + ")" : "") + ".");

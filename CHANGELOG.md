@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.5.0
+
+### Novo: cores nos nomes de item (bigorna) no Java
+- No Bedrock o `§` já colore o nome do item; no Java o cliente não deixa digitar `§`. Agora, ao renomear na bigorna, o jogador Java escreve **`&a`**, **`&l`**, **`&#ff8800`** (ou `§a`) e o item fica colorido, igual ao Bedrock.
+- Só o item resultante da bigorna é alterado (`PrepareAnvilEvent`); nomes sem código ficam como estão (`Pão & Cia` continua igual).
+- O nome colorido não fica em itálico (`color-names.italic: true` devolve o itálico).
+- Permissão **`discordkitbridge.colornames`** (padrão: todos). Seção nova `color-names` no `config.yml`: `enabled`, `hex`, `allow-magic` (`&k`), `italic`.
+- 123 testes automáticos (eram 117).
+
 ## 1.4.0
 
 ### Novo: Kit Inicial

@@ -24,7 +24,7 @@ Para **compilar**: JDK 25 e Maven (ou use o GitHub Actions deste repositório, q
 
 ## Instalação
 
-1. Baixe `DiscordKitBridge-1.4.0.jar` (aba *Actions* → último build → *Artifacts*, ou compile com `mvn package`).
+1. Baixe `DiscordKitBridge-1.5.0.jar` (aba *Actions* → último build → *Artifacts*, ou compile com `mvn package`).
 2. Coloque na pasta `plugins/` do servidor e reinicie.
 3. Abra `plugins/DiscordKitBridge/config.yml`:
    - O plugin gera um **token forte** em `bridge.secret` na primeira execução. Copie-o para o bot.
@@ -261,12 +261,12 @@ Faça backup de `kits/` e `data/`.
 
 ```bash
 ./scripts/run-tests.sh   # 100 testes, só JDK (sem servidor, sem Maven)
-mvn package              # gera target/DiscordKitBridge-1.4.0.jar (JDK 25)
+mvn package              # gera target/DiscordKitBridge-1.5.0.jar (JDK 25)
 ```
 
 Veja `TESTING.md` para o roteiro de testes dentro do jogo.
 
-## Kit Inicial (1.4.0)
+## Kit Inicial (1.5.0)
 
 Kit entregue automaticamente, **sem Shulker Box** (só os itens de dentro) e **sem passar pelo bot do Discord**.
 
