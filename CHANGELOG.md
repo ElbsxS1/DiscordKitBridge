@@ -6,8 +6,8 @@
 - Kit especial **`Mochila`** (nome em `backpack.kit-name`), sem itens: comprar concede a **Mochila permanente** do plugin AsthenBackpack (1.0.0+) à conta do jogador. Nenhuma Shulker Box é entregue.
 - Cadastro: `/dk mochila`; preço: `/dk price Mochila 30`. Aparece na lista do bot com `price_cents` e `for_sale`.
 - **Uma por conta.** Se o jogador já tem, o pedido termina em **`ALREADY_OWNED`** (HTTP 409, `success:false`) e nada é entregue: o bot deve **revogar/estornar a compra**.
-- `BACKPACK_UNAVAILABLE` (503) quando o AsthenEssentials não está carregado. Jogador offline: `PLAYER_OFFLINE` (nunca vira pendência).
-- O AsthenEssentials é acessado por reflexão (`softdepend`), então um plugin não precisa do outro para compilar.
+- `BACKPACK_UNAVAILABLE` (503) quando o AsthenBackpack não está carregado. Jogador offline: `PLAYER_OFFLINE` (nunca vira pendência).
+- O AsthenBackpack é acessado por reflexão (`softdepend`), então um plugin não precisa do outro para compilar.
 - `/dk give Mochila <jogador>` também concede (e recusa se já tem).
 - 132 testes automáticos (eram 123).
 
