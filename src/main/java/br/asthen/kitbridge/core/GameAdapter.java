@@ -21,7 +21,7 @@ public interface GameAdapter {
 
     enum BackpackResult { GRANTED, ALREADY_OWNED, UNAVAILABLE }
 
-    /** Grants the permanent backpack (AsthenEssentials). One per account: a second grant is ALREADY_OWNED. */
+    /** Grants the permanent backpack (AsthenBackpack). One per account: a second grant is ALREADY_OWNED. */
     default BackpackResult grantBackpack(PlayerRef player) {
         return BackpackResult.UNAVAILABLE;
     }

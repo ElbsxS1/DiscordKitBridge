@@ -27,7 +27,7 @@ public enum Status {
     KIT_CORRUPT(true, false, 500, "Kit data could not be loaded"),
     INVENTORY_FULL(true, false, 409, "Player inventory is full"),
     ALREADY_OWNED(true, false, 409, "Player already owns this permanent item (backpack); nothing was delivered, the purchase must be revoked"),
-    BACKPACK_UNAVAILABLE(true, false, 503, "Backpack system (AsthenEssentials) is not available on the server"),
+    BACKPACK_UNAVAILABLE(true, false, 503, "Backpack system (AsthenBackpack) is not available on the server"),
     DELIVERY_DISABLED(true, false, 503, "Delivery from Discord is disabled"),
     DUPLICATE_REQUEST(true, false, 409, "An identical request for this player and kit is already in progress"),
     TIMEOUT(true, false, 504, "Request timed out"),

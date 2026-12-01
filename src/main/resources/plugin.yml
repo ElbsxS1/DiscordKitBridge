@@ -4,7 +4,7 @@ main: br.asthen.kitbridge.DiscordKitBridge
 api-version: '26.3'
 description: Entrega kits pedidos pelo bot do Discord, cadastrados a partir de Shulker Boxes.
 authors: [Asthen]
-softdepend: [floodgate, AsthenEssentials]
+softdepend: [floodgate, AsthenBackpack]
 
 commands:
   dk:

@@ -77,7 +77,7 @@ final class Tests160 {
             }
         });
 
-        test("AsthenEssentials ausente: BACKPACK_UNAVAILABLE e nada concedido", () -> {
+        test("AsthenBackpack ausente: BACKPACK_UNAVAILABLE e nada concedido", () -> {
             try (Env e = new Env()) {
                 e.game.backpackMissing = true;
                 e.kits.create(backpackKit("Mochila"));
