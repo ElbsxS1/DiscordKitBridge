@@ -77,6 +77,15 @@ public final class TestMain {
             return GiveResult.DELIVERED;
         }
 
+        final Set<UUID> backpackOwners = new HashSet<>();
+        boolean backpackMissing;
+
+        @Override
+        public BackpackResult grantBackpack(PlayerRef p) {
+            if (backpackMissing) return BackpackResult.UNAVAILABLE;
+            return backpackOwners.add(p.uuid()) ? BackpackResult.GRANTED : BackpackResult.ALREADY_OWNED;
+        }
+
         public void tell(PlayerRef p, String m) { told.add(p.name() + ":" + m); }
     }
 
@@ -982,6 +991,7 @@ public final class TestMain {
         Tests130.runAll();
         Tests140.runAll();
         Tests150.runAll();
+        Tests160.runAll();
 
         // ------------------------------------------------------------ summary
         System.out.println("\n" + passed + " passed, " + failed + " failed");

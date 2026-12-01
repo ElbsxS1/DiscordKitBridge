@@ -61,11 +61,18 @@ Regras: valor maior que zero, até `999999,99`, com vírgula ou ponto. Kit **sem
 A lista de kits que o bot recebe traz, para cada kit: `name`, `enabled`, `items`, `price` (reais), `price_cents`
 (centavos, valor exato) e `for_sale` (`true` só se estiver ativo **e** com preço). Desativado ou sem preço = indisponível.
 
+## Mochila permanente
+
+`/dk mochila` cadastra o kit **Mochila** (sem itens) e `/dk price Mochila <valor>` define o preço. Ao aprovar a compra, o plugin concede a mochila
+do **AsthenEssentials** (0.6.0+) àquela conta. Se a conta já tem uma, responde **`ALREADY_OWNED`** e o bot deve **revogar a compra**.
+Veja [CHANGELOG.md](CHANGELOG.md) (1.6.0).
+
 ## Comandos e permissões
 
 | Comando | Permissão | O que faz |
 |---|---|---|
 | `/dk create <nome>` | `discordkitbridge.create` | Salva a Shulker Box da mão como kit |
+| `/dk mochila` | `discordkitbridge.create` | Cadastra o kit da Mochila permanente (sem itens) |
 | `/dk delete <nome>` | `discordkitbridge.delete` | Remove o kit. **Pede confirmação**: repita com `confirm` em até 30 s |
 | `/dk list` | `discordkitbridge.list` | Lista os kits |
 | `/dk info <nome>` | `discordkitbridge.list` | Nome, nº de itens, data de cadastro, status |

@@ -117,6 +117,21 @@ public final class BukkitGame implements GameAdapter {
         return GiveResult.DELIVERED;
     }
 
+    /** AsthenEssentials is reached by reflection, so neither plugin needs the other to compile. */
+    @Override
+    public BackpackResult grantBackpack(PlayerRef ref) {
+        try {
+            org.bukkit.plugin.Plugin ae = Bukkit.getPluginManager().getPlugin("AsthenEssentials");
+            if (ae == null || !ae.isEnabled()) return BackpackResult.UNAVAILABLE;
+            Object r = ae.getClass().getMethod("grantBackpack", java.util.UUID.class).invoke(ae, ref.uuid());
+            if ("GRANTED".equals(r)) return BackpackResult.GRANTED;
+            if ("ALREADY_OWNED".equals(r)) return BackpackResult.ALREADY_OWNED;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            Bukkit.getLogger().warning("[DiscordKitBridge] Não consegui conceder a mochila: " + e);
+        }
+        return BackpackResult.UNAVAILABLE;
+    }
+
     @Override
     public void tell(PlayerRef ref, String message) {
         Player p = Bukkit.getPlayer(ref.uuid());

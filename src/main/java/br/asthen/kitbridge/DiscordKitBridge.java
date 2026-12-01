@@ -175,7 +175,8 @@ public final class DiscordKitBridge extends JavaPlugin {
                 Math.max(1, c.getInt("security.request-timeout", 30)),
                 c.getString("platform.floodgate-prefix", "."),
                 // the name stays reserved (hidden from the bot) even if starter-kit.enabled is false
-                starterSettings.name());
+                starterSettings.name(),
+                c.getString("backpack.kit-name", br.asthen.kitbridge.core.BackpackPolicy.DEFAULT_NAME));
     }
 
     private StarterKitSettings readStarterSettings() {

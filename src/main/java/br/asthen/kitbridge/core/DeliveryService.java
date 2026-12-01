@@ -171,6 +171,27 @@ public final class DeliveryService implements RequestProcessor {
             return;
         }
 
+        if (BackpackPolicy.isBackpack(kit.name(), o.backpackKitName())) {
+            // not an item: the backpack is granted to the account. Never queued as pending, offline players are refused.
+            if (lk.outcome() != Outcome.ONLINE) {
+                finish(rec, Status.PLAYER_OFFLINE, null, future, heldKey);
+                return;
+            }
+            store.update(rec, Status.DELIVERING_KIT, null);
+            switch (game.grantBackpack(lk.player())) {
+                case GRANTED -> {
+                    game.tell(lk.player(), "Você recebeu a Mochila permanente! Use /mochila para abrir.");
+                    finish(rec, Status.KIT_DELIVERED, null, future, heldKey);
+                }
+                case ALREADY_OWNED -> {
+                    game.tell(lk.player(), "Você já tem a Mochila permanente. A compra será cancelada.");
+                    finish(rec, Status.ALREADY_OWNED, null, future, heldKey);
+                }
+                case UNAVAILABLE -> finish(rec, Status.BACKPACK_UNAVAILABLE, null, future, heldKey);
+            }
+            return;
+        }
+
         if (lk.outcome() == Outcome.OFFLINE) { // only reachable when require-online is false
             String key = nameKey(rec.platform(), rec.player(), o.floodgatePrefix());
             if (queue(key, rec, kit, future, heldKey)) {
@@ -233,13 +254,28 @@ public final class DeliveryService implements RequestProcessor {
 
     // ------------------------------------------------------------ direct give by an admin (main thread)
 
-    public enum DirectOutcome { DELIVERED, PENDING, FULL, CORRUPT, OFFLINE, ERROR }
+    public enum DirectOutcome { DELIVERED, PENDING, FULL, CORRUPT, OFFLINE, ERROR, ALREADY_OWNED }
 
     /**
      * Gives a kit straight to a player on behalf of an admin (/dk give). Same rules as a Discord
      * delivery: all or nothing, and a full inventory parks the whole kit as pending (when enabled).
      */
     public DirectOutcome giveDirect(PlayerRef player, KitData kit, String by) {
+        if (BackpackPolicy.isBackpack(kit.name(), options.get().backpackKitName())) {
+            switch (game.grantBackpack(player)) {
+                case GRANTED -> {
+                    game.tell(player, "Você recebeu a Mochila permanente! Use /mochila para abrir.");
+                    log.log("ADMIN", "action", "give", "by", by, "player", player.name(), "kit", kit.name(), "result", "backpack");
+                    return DirectOutcome.DELIVERED;
+                }
+                case ALREADY_OWNED -> {
+                    return DirectOutcome.ALREADY_OWNED;
+                }
+                default -> {
+                    return DirectOutcome.ERROR;
+                }
+            }
+        }
         GiveResult r = game.give(player, kit);
         switch (r) {
             case DELIVERED -> {

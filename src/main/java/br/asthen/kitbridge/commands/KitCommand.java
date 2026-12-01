@@ -34,11 +34,12 @@ public final class KitCommand implements TabExecutor {
 
     private static final long CONFIRM_MS = 30_000L;
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm").withZone(ZoneId.systemDefault());
-    private static final List<String> SUBS = List.of("create", "delete", "list", "info", "preview", "give", "starter", "price", "enable", "disable", "toggle", "claim", "pending", "reload", "help");
+    private static final List<String> SUBS = List.of("create", "mochila", "delete", "list", "info", "preview", "give", "starter", "price", "enable", "disable", "toggle", "claim", "pending", "reload", "help");
 
     /** Permission required by each subcommand; used by help and tab completion so players only see what they can run. */
     private static final Map<String, String> PERMS = Map.ofEntries(
             Map.entry("create", "discordkitbridge.create"),
+            Map.entry("mochila", "discordkitbridge.create"),
             Map.entry("delete", "discordkitbridge.delete"),
             Map.entry("list", "discordkitbridge.list"),
             Map.entry("info", "discordkitbridge.list"),
@@ -68,6 +69,7 @@ public final class KitCommand implements TabExecutor {
         String sub = a.length == 0 ? "help" : a[0].toLowerCase(Locale.ROOT);
         switch (sub) {
             case "create" -> create(s, a);
+            case "mochila" -> backpack(s);
             case "delete" -> delete(s, a);
             case "list" -> list(s);
             case "info" -> info(s, a);
@@ -108,6 +110,22 @@ public final class KitCommand implements TabExecutor {
             plugin.kits().create(data);
             plugin.logger().log("ADMIN", "action", "create", "by", p.getName(), "kit", name, "items", data.itemCount());
             Msg.ok(s, "Kit " + name + " cadastrado com sucesso!");
+        } catch (KitException e) {
+            Msg.error(s, e.getMessage());
+        } catch (IOException e) {
+            Msg.error(s, "Não foi possível salvar o kit. Veja o console.");
+            plugin.getLogger().severe("Falha ao salvar o kit " + name + ": " + e.getMessage());
+        }
+    }
+
+    /** /dk mochila: registers the (item-less) backpack kit so it gets a price and shows up in the shop. */
+    private void backpack(CommandSender s) {
+        if (!allowed(s, "discordkitbridge.create")) return;
+        String name = plugin.getConfig().getString("backpack.kit-name", br.asthen.kitbridge.core.BackpackPolicy.DEFAULT_NAME);
+        try {
+            plugin.kits().create(new KitData(name, System.currentTimeMillis(), s.getName(), true, java.util.List.of()));
+            plugin.logger().log("ADMIN", "action", "create-backpack", "by", s.getName(), "kit", name);
+            Msg.ok(s, "Kit " + name + " (Mochila permanente) cadastrado. Defina o preço: /dk price " + name + " <valor>");
         } catch (KitException e) {
             Msg.error(s, e.getMessage());
         } catch (IOException e) {
@@ -248,7 +266,8 @@ public final class KitCommand implements TabExecutor {
             case FULL -> Msg.error(s, "O inventário de " + target.getName() + " está cheio. Nada foi entregue.");
             case CORRUPT -> Msg.error(s, "Este kit está corrompido e não pôde ser entregue. Veja o console.");
             case OFFLINE -> Msg.error(s, "Jogador não está online: " + target.getName());
-            case ERROR -> Msg.error(s, "Não foi possível guardar o kit pendente. Veja o console.");
+            case ERROR -> Msg.error(s, "Não foi possível guardar o kit pendente (ou conceder a mochila). Veja o console.");
+            case ALREADY_OWNED -> Msg.error(s, target.getName() + " já tem a Mochila permanente.");
         }
     }
 
@@ -432,6 +451,7 @@ public final class KitCommand implements TabExecutor {
     private void help(CommandSender s) {
         String[][] lines = {
                 {"create", " /dk create <nome>  - salva a Shulker Box da mão como kit"},
+                {"mochila", " /dk mochila       - cadastra o kit da Mochila permanente (depois use /dk price)"},
                 {"delete", " /dk delete <nome>  - remove um kit (pede confirmação)"},
                 {"list", " /dk list           - lista os kits"},
                 {"info", " /dk info <nome>    - detalhes de um kit"},
