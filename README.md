@@ -64,7 +64,7 @@ A lista de kits que o bot recebe traz, para cada kit: `name`, `enabled`, `items`
 ## Mochila permanente
 
 `/dk mochila` cadastra o kit **Mochila** (sem itens) e `/dk price Mochila <valor>` define o preço. Ao aprovar a compra, o plugin concede a mochila
-do **AsthenEssentials** (0.6.0+) àquela conta. Se a conta já tem uma, responde **`ALREADY_OWNED`** e o bot deve **revogar a compra**.
+do plugin **AsthenBackpack** (1.0.0+) àquela conta. Se a conta já tem uma, responde **`ALREADY_OWNED`** e o bot deve **revogar a compra**.
 Veja [CHANGELOG.md](CHANGELOG.md) (1.6.0).
 
 ## Comandos e permissões

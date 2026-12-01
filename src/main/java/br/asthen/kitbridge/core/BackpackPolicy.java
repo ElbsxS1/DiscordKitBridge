@@ -1,6 +1,6 @@
 package br.asthen.kitbridge.core;
 
-/** Which kit is the permanent backpack. It carries no items: buying it grants the backpack in AsthenEssentials. */
+/** Which kit is the permanent backpack. It carries no items: buying it grants the backpack in AsthenBackpack. */
 public final class BackpackPolicy {
     public static final String DEFAULT_NAME = "Mochila";
 

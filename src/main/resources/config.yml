@@ -109,7 +109,7 @@ logs:
   enabled: true
   retention-days: 30
 
-# Mochila permanente (vendida pelo Discord, concedida pelo plugin AsthenEssentials).
+# Mochila permanente (vendida pelo Discord, concedida pelo plugin AsthenBackpack).
 # Cadastre com /dk mochila e defina o preço com /dk price Mochila <valor>.
 # Se o jogador já tiver uma, o pedido termina em ALREADY_OWNED e o bot deve revogar/estornar a compra.
 backpack:
