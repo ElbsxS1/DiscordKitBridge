@@ -19,5 +19,12 @@ public interface GameAdapter {
     /** All-or-nothing: gives the whole kit, or nothing at all. */
     GiveResult give(PlayerRef player, KitData kit);
 
+    enum BackpackResult { GRANTED, ALREADY_OWNED, UNAVAILABLE }
+
+    /** Grants the permanent backpack (AsthenEssentials). One per account: a second grant is ALREADY_OWNED. */
+    default BackpackResult grantBackpack(PlayerRef player) {
+        return BackpackResult.UNAVAILABLE;
+    }
+
     void tell(PlayerRef player, String message);
 }

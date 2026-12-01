@@ -11,12 +11,21 @@ public record DeliveryOptions(
         boolean preventDuplicate,
         int requestTimeoutSeconds,
         String floodgatePrefix,
-        String starterKitName) {
+        String starterKitName,
+        String backpackKitName) {
+
+    /** Same options with the default backpack kit name. */
+    public DeliveryOptions(boolean allowDiscordDelivery, boolean requireOnline, boolean pendingIfInventoryFull,
+                           boolean preventDuplicate, int requestTimeoutSeconds, String floodgatePrefix,
+                           String starterKitName) {
+        this(allowDiscordDelivery, requireOnline, pendingIfInventoryFull, preventDuplicate, requestTimeoutSeconds,
+                floodgatePrefix, starterKitName, BackpackPolicy.DEFAULT_NAME);
+    }
 
     /** Same options without a starter kit name (the default name {@link StarterKitPolicy#DEFAULT_NAME} is used). */
     public DeliveryOptions(boolean allowDiscordDelivery, boolean requireOnline, boolean pendingIfInventoryFull,
                            boolean preventDuplicate, int requestTimeoutSeconds, String floodgatePrefix) {
         this(allowDiscordDelivery, requireOnline, pendingIfInventoryFull, preventDuplicate, requestTimeoutSeconds,
-                floodgatePrefix, StarterKitPolicy.DEFAULT_NAME);
+                floodgatePrefix, StarterKitPolicy.DEFAULT_NAME, BackpackPolicy.DEFAULT_NAME);
     }
 }
