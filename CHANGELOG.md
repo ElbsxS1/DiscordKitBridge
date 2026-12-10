@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.7.0
+
+### Novo: kits com mais de uma Shulker Box
+- `/dk create <nome>` agora cadastra **todas** as Shulker Boxes com itens que estiverem no seu inventário (na mão ou guardadas), não só a que você segura. Um kit pode assim ter 2 (ou mais) Shulker Boxes, entregues juntas, cada uma com o nome e a cor originais.
+- Entrega continua **tudo ou nada**: se não houver espaço para todas as caixas, nada é entregue (`/dk give`) ou o kit fica pendente (loja via Discord), igual a antes.
+- `/dk preview <nome> [caixa]` mostra uma Shulker Box por vez; sem o número, mostra a primeira.
+- `/dk list` e `/dk info` mostram quantas Shulker Boxes o kit tem, quando for mais de uma.
+- Kits salvos por versões antigas (uma única Shulker Box) continuam carregando normalmente.
+- 133 testes automáticos (eram 132).
+
 ## 1.6.0
 
 ### Novo: Mochila permanente (venda pelo Discord)
