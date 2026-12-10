@@ -94,9 +94,10 @@ public final class BukkitGame implements GameAdapter {
 
         List<ItemStack> items;
         try {
-            // everything is decoded and the box is built BEFORE anything is given. The player receives ONE
-            // item: a Shulker Box with the kit inside, so the kit needs a single free slot.
-            items = List.of(KitSerializer.toShulker(kit, KitSerializer.toItems(kit)));
+            // everything is decoded and every box is built BEFORE anything is given. The player receives
+            // one Shulker Box item per box registered with the kit (all of them, or none), so the kit
+            // needs one free slot per box.
+            items = KitSerializer.toShulkers(kit);
         } catch (KitException e) {
             return GiveResult.CORRUPT;
         }

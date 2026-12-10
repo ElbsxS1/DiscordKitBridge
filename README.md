@@ -2,7 +2,7 @@
 
 Plugin **Paper** (Minecraft 26.3, Java 25) que entrega kits pedidos pelo bot do Discord.
 
-- O administrador cadastra kits **segurando uma Shulker Box** e usando `/dk create <nome>`.
+- O administrador cadastra kits **guardando (ou segurando) uma ou mais Shulker Box cheias** e usando `/dk create <nome>`.
 - Quando uma compra é aprovada no Discord, o bot manda **nome + plataforma + kit** e o plugin entrega os itens.
 - O plugin tem **seu próprio** cadastro, armazenamento e entrega. Não usa comandos nem dados de outros plugins de kit.
 - Funciona com jogadores **Java** e **Bedrock** (via Geyser + Floodgate).
@@ -34,15 +34,29 @@ Para **compilar**: JDK 25 e Maven (ou use o GitHub Actions deste repositório, q
 ## Cadastrar um kit (Shulker Box)
 
 1. Monte os itens dentro de uma Shulker Box (encantamentos, nomes, lore etc. já nos itens).
-2. **Segure a Shulker Box na mão principal.**
+2. **Segure a Shulker Box na mão principal** (ou apenas guarde-a em qualquer slot do inventário).
 3. `/dk create VipGuloso`
 
 ```
-[DiscordKitBridge] Kit VipGuloso cadastrado com sucesso!
+[DiscordKitBridge] Kit VipGuloso cadastrado com sucesso! (1 Shulker Box, 12 item(ns))
 ```
 
 Cada item é salvo com `ItemStack#serializeAsBytes()`, o formato nativo e versionado do próprio servidor. Por isso encantamentos, nome personalizado, lore, durabilidade e todos os componentes são preservados exatamente, inclusive depois de atualizar o servidor.
 O kit fica em `plugins/DiscordKitBridge/kits/VipGuloso.json` e continua disponível depois de reiniciar.
+
+### Um kit com mais de uma Shulker Box
+
+`/dk create` cadastra **todas** as Shulker Boxes com itens que estiverem no seu inventário no momento do comando, não só a que você segura. Para um kit que não cabe em 27 slots (por exemplo `KIT_RED++`):
+
+1. Encha 2 (ou mais) Shulker Boxes com os itens do kit.
+2. Guarde as duas no seu inventário (na mão e/ou em qualquer slot).
+3. `/dk create KIT_RED`
+
+```
+[DiscordKitBridge] Kit KIT_RED cadastrado com sucesso! (2 Shulker Boxes, 54 item(ns))
+```
+
+Na entrega, o jogador recebe **as duas Shulker Boxes juntas**, cada uma com sua cor e seus itens originais — é tudo ou nada: se não houver espaço para as duas, nada é entregue (ou o pedido fica pendente, no caso da loja do Discord). Use `/dk preview KIT_RED 2` para visualizar a segunda caixa (sem número, mostra a primeira).
 
 Regras de nome: 1 a 32 caracteres, só letras, números, `_` e `-`. Nomes iguais (mesmo mudando maiúsculas) são recusados. Uma Shulker Box vazia é recusada.
 
@@ -71,12 +85,12 @@ Veja [CHANGELOG.md](CHANGELOG.md) (1.6.0).
 
 | Comando | Permissão | O que faz |
 |---|---|---|
-| `/dk create <nome>` | `discordkitbridge.create` | Salva a Shulker Box da mão como kit |
+| `/dk create <nome>` | `discordkitbridge.create` | Cadastra as Shulker Boxes cheias do seu inventário (uma ou mais) como kit |
 | `/dk mochila` | `discordkitbridge.create` | Cadastra o kit da Mochila permanente (sem itens) |
 | `/dk delete <nome>` | `discordkitbridge.delete` | Remove o kit. **Pede confirmação**: repita com `confirm` em até 30 s |
 | `/dk list` | `discordkitbridge.list` | Lista os kits |
-| `/dk info <nome>` | `discordkitbridge.list` | Nome, nº de itens, data de cadastro, status |
-| `/dk preview <nome>` | `discordkitbridge.preview` | Abre uma janela só de leitura com os itens |
+| `/dk info <nome>` | `discordkitbridge.list` | Nome, nº de itens/caixas, data de cadastro, status |
+| `/dk preview <nome> [caixa]` | `discordkitbridge.preview` | Abre uma janela só de leitura com os itens de uma Shulker Box do kit |
 | `/dk give <nome> [jogador]` | `discordkitbridge.give` | Entrega o kit a você (ou ao jogador indicado). Inventário cheio → fica pendente |
 | `/dk price <nome> <valor>` | `discordkitbridge.price` | Define o preço em reais (`30`, `29,90` ou `29.90`). `remover` tira o kit da venda |
 | `/dk enable <nome>` / `/dk disable <nome>` | `discordkitbridge.toggle` | Ativa / desativa um kit. Desativado não é entregue e aparece como indisponível na loja |
@@ -99,10 +113,11 @@ Detalhes e migração: [docs/MIGRATION-1.3.0.md](docs/MIGRATION-1.3.0.md).
    - Sem Floodgate instalado, pedidos `bedrock` são recusados (`PLATFORM_UNVERIFIABLE`), a menos que você ligue `platform.allow-unverified-bedrock` (inseguro: um jogador Java poderia usar um nome com `.`).
 3. O jogador precisa estar online (`kits.require-online`).
 4. O kit é carregado e **todos os itens são lidos antes de entregar qualquer um**.
-5. **O jogador recebe uma Shulker Box com os itens dentro**, na mesma cor da Shulker Box usada no `/dk create`
-   (kits cadastrados em versões antigas, sem cor guardada, saem na roxa padrão). A caixa leva o nome do kit e cada
-   item fica no mesmo slot do original. Como é **um único item**, o kit precisa de **um slot livre** no inventário.
-6. **Entrega tudo ou nada**: o plugin testa se a caixa cabe. Se couber, entrega. Se não couber:
+5. **O jogador recebe uma Shulker Box por caixa cadastrada no kit** (uma, na maioria dos kits; duas ou mais para um
+   kit grande), na mesma cor usada no `/dk create` (kits cadastrados em versões antigas, sem cor guardada, saem na
+   roxa padrão). Cada caixa leva o nome do kit e cada item fica no mesmo slot do original. O kit precisa de **um
+   slot livre por caixa** no inventário.
+6. **Entrega tudo ou nada**: o plugin testa se todas as caixas cabem. Se couberem, entrega todas. Se não couberem:
    - `pending-if-inventory-full: true` → guarda o kit **inteiro** como pendente, avisa o jogador, e ele recebe **sozinho assim que liberar espaço** (auto-claim, 1.3.0), com `/dk claim` ou ao entrar. Nunca entrega só uma parte.
    - `false` → recusa (`INVENTORY_FULL`).
 7. O kit pendente é uma **cópia**: apagar ou editar o kit depois não tira o que o jogador já comprou.
@@ -254,8 +269,7 @@ Faça backup de `kits/` e `data/`.
 
 | Sintoma | Causa provável |
 |---|---|
-| `Segure uma Shulker Box na mão principal` | O item da mão não é Shulker Box (de qualquer cor). |
-| `Essa Shulker Box está vazia` | Coloque os itens **dentro** da Shulker Box antes de `/dk create`. |
+| `Nenhuma Shulker Box com itens encontrada no seu inventário` | Guarde (ou segure) ao menos uma Shulker Box **com itens dentro** antes de `/dk create`. |
 | Bot não recebe nada / `BOT_UNREACHABLE` no log | `bridge.poll.url` errada ou bot inacessível de fora. O plugin tenta de novo sozinho, com espera crescente. |
 | `bot rejected the token` / `AUTH_ERROR` | O token do bot é diferente de `bridge.secret`. |
 | `PLATFORM_UNVERIFIABLE` | Pedido Bedrock e Floodgate não está instalado. Instale o Floodgate. |

@@ -529,10 +529,28 @@ public final class TestMain {
             eq("BLUE_SHULKER_BOX", back.box(), "box");
             eq(2990L, back.priceCents(), "price");
             Map<String, Object> bad = blue.toMap();
-            bad.put("box", "../../etc/passwd");
+            @SuppressWarnings("unchecked")
+            Map<String, Object> firstBox = (Map<String, Object>) ((List<Object>) bad.get("boxes")).get(0);
+            firstBox.put("box", "../../etc/passwd");
             eq(null, KitData.fromMap(bad).box(), "malformed box ignored");
             bad.put("price_cents", -5L);
             eq(KitData.NO_PRICE, KitData.fromMap(bad).priceCents(), "negative price ignored");
+        });
+        test("kit with more than one Shulker Box round-trips, in order", () -> {
+            KitData.BoxData box1 = new KitData.BoxData("RED_SHULKER_BOX",
+                    List.of(new KitData.Slot(0, new byte[]{1}), new KitData.Slot(1, new byte[]{2})));
+            KitData.BoxData box2 = new KitData.BoxData("BLUE_SHULKER_BOX",
+                    List.of(new KitData.Slot(0, new byte[]{3})));
+            KitData multi = new KitData("KIT_RED", 1L, "a", true, List.of(box1, box2), KitData.NO_PRICE);
+            eq(2, multi.boxCount(), "box count");
+            eq(3, multi.itemCount(), "total items across boxes");
+            KitData back = KitData.fromMap(Json.parseObject(Json.write(multi.toMap())));
+            eq(2, back.boxCount(), "box count after round-trip");
+            eq("RED_SHULKER_BOX", back.boxes().get(0).material(), "first box colour");
+            eq("BLUE_SHULKER_BOX", back.boxes().get(1).material(), "second box colour");
+            eq(2, back.boxes().get(0).slots().size(), "first box items");
+            eq(1, back.boxes().get(1).slots().size(), "second box items");
+            ok(Arrays.equals(new byte[]{3}, back.boxes().get(1).slots().get(0).data()), "bytes of second box intact");
         });
         test("pending kit keeps its price and box (snapshot)", () -> {
             Path d = Files.createTempDirectory(root, "pend");

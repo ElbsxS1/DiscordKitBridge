@@ -97,7 +97,7 @@ public final class KitCommand implements TabExecutor {
             return;
         }
         if (a.length < 2) {
-            Msg.info(s, "Uso: /dk create <nome>  (segurando uma Shulker Box)");
+            Msg.info(s, "Uso: /dk create <nome>  (com uma ou mais Shulker Box cheias no inventário)");
             return;
         }
         String name = a[1];
@@ -106,10 +106,13 @@ public final class KitCommand implements TabExecutor {
             return;
         }
         try {
-            KitData data = KitSerializer.fromShulker(p.getInventory().getItemInMainHand(), name, p.getName());
+            KitData data = KitSerializer.fromInventory(p, name, p.getName());
             plugin.kits().create(data);
-            plugin.logger().log("ADMIN", "action", "create", "by", p.getName(), "kit", name, "items", data.itemCount());
-            Msg.ok(s, "Kit " + name + " cadastrado com sucesso!");
+            plugin.logger().log("ADMIN", "action", "create", "by", p.getName(), "kit", name,
+                    "boxes", data.boxCount(), "items", data.itemCount());
+            String boxWord = data.boxCount() == 1 ? "Shulker Box" : "Shulker Boxes";
+            Msg.ok(s, "Kit " + name + " cadastrado com sucesso! (" + data.boxCount() + " " + boxWord
+                    + ", " + data.itemCount() + " item(ns))");
         } catch (KitException e) {
             Msg.error(s, e.getMessage());
         } catch (IOException e) {
@@ -171,12 +174,13 @@ public final class KitCommand implements TabExecutor {
         if (!allowed(s, "discordkitbridge.list")) return;
         List<KitData> kits = plugin.kits().list();
         if (kits.isEmpty()) {
-            Msg.info(s, "Nenhum kit cadastrado. Segure uma Shulker Box e use /dk create <nome>.");
+            Msg.info(s, "Nenhum kit cadastrado. Guarde uma Shulker Box e use /dk create <nome>.");
             return;
         }
         Msg.ok(s, kits.size() + " kit(s) cadastrado(s):");
         for (KitData k : kits) {
-            Msg.plain(s, " - " + k.name() + " (" + k.itemCount() + " itens) "
+            String boxes = k.boxCount() > 1 ? " em " + k.boxCount() + " Shulker Boxes" : "";
+            Msg.plain(s, " - " + k.name() + " (" + k.itemCount() + " itens" + boxes + ") "
                     + (k.hasPrice() ? Prices.format(k.priceCents()) : "sem preço") + (k.enabled() ? "" : " [desativado]")
                     + (br.asthen.kitbridge.core.StarterKitPolicy.isStarter(k.name(), plugin.starterSettings().name())
                     ? " [Kit Inicial: automático, sem Shulker Box, invisível ao bot]" : ""));
@@ -196,7 +200,7 @@ public final class KitCommand implements TabExecutor {
         }
         KitData k = kit.get();
         Msg.ok(s, "Kit " + k.name());
-        Msg.plain(s, " Itens: " + k.itemCount());
+        Msg.plain(s, " Itens: " + k.itemCount() + (k.boxCount() > 0 ? " em " + k.boxCount() + " Shulker Box(es)" : ""));
         Msg.plain(s, " Cadastrado em: " + DATE.format(Instant.ofEpochMilli(k.createdAt())) + " por " + k.createdBy());
         Msg.plain(s, " Preço: " + (k.hasPrice() ? Prices.format(k.priceCents()) : "não definido (fora da loja)"));
         Msg.plain(s, " Status: " + (k.enabled() ? "ativo" : "desativado"));
@@ -209,7 +213,7 @@ public final class KitCommand implements TabExecutor {
             return;
         }
         if (a.length < 2) {
-            Msg.info(s, "Uso: /dk preview <nome>");
+            Msg.info(s, "Uso: /dk preview <nome> [caixa]");
             return;
         }
         Optional<KitData> kit = plugin.kits().get(a[1]);
@@ -217,17 +221,38 @@ public final class KitCommand implements TabExecutor {
             Msg.error(s, "Kit não encontrado: " + a[1]);
             return;
         }
+        List<KitData.BoxData> boxes = kit.get().boxes();
+        if (boxes.isEmpty()) {
+            Msg.info(s, "O kit " + kit.get().name() + " não tem Shulker Box (sem itens).");
+            return;
+        }
+        int index = 1;
+        if (a.length >= 3) {
+            try {
+                index = Integer.parseInt(a[2]);
+            } catch (NumberFormatException e) {
+                Msg.error(s, "Número de caixa inválido.");
+                return;
+            }
+        }
+        if (index < 1 || index > boxes.size()) {
+            Msg.error(s, "Esse kit tem " + boxes.size() + " Shulker Box(es). Use um número de 1 a " + boxes.size() + ".");
+            return;
+        }
+        KitData.BoxData selected = boxes.get(index - 1);
         List<ItemStack> items;
         try {
-            items = KitSerializer.toItems(kit.get());
-        } catch (KitException e) {
+            items = new ArrayList<>(selected.slots().size());
+            for (KitData.Slot slot : selected.slots()) items.add(ItemStack.deserializeBytes(slot.data()));
+        } catch (RuntimeException e) {
             Msg.error(s, "Este kit está corrompido: " + e.getMessage());
             return;
         }
         PreviewHolder holder = new PreviewHolder();
-        Inventory inv = Bukkit.createInventory(holder, 27, Component.text("Kit: " + kit.get().name()));
+        String title = "Kit: " + kit.get().name() + (boxes.size() > 1 ? " (caixa " + index + "/" + boxes.size() + ")" : "");
+        Inventory inv = Bukkit.createInventory(holder, 27, Component.text(title));
         holder.setInventory(inv);
-        List<KitData.Slot> slots = kit.get().slots();
+        List<KitData.Slot> slots = selected.slots();
         for (int i = 0; i < slots.size() && i < items.size(); i++) {
             int slot = slots.get(i).slot();
             if (slot >= 0 && slot < 27) inv.setItem(slot, items.get(i));
@@ -450,12 +475,12 @@ public final class KitCommand implements TabExecutor {
 
     private void help(CommandSender s) {
         String[][] lines = {
-                {"create", " /dk create <nome>  - salva a Shulker Box da mão como kit"},
+                {"create", " /dk create <nome>  - cadastra as Shulker Boxes cheias do seu inventário como um kit"},
                 {"mochila", " /dk mochila       - cadastra o kit da Mochila permanente (depois use /dk price)"},
                 {"delete", " /dk delete <nome>  - remove um kit (pede confirmação)"},
                 {"list", " /dk list           - lista os kits"},
                 {"info", " /dk info <nome>    - detalhes de um kit"},
-                {"preview", " /dk preview <nome> - visualiza os itens"},
+                {"preview", " /dk preview <nome> [caixa] - visualiza os itens (kits com mais de 1 Shulker Box: informe o número da caixa)"},
                 {"give", " /dk give <nome> [jogador] - entrega o kit (a você, se omitir o jogador)"},
                 {"starter", " /dk starter [jogador] - entrega o Kit Inicial (sem Shulker Box)"},
                 {"price", " /dk price <nome> <valor> - define o preço (ex.: 29,90)"},
@@ -498,6 +523,13 @@ public final class KitCommand implements TabExecutor {
             for (String o : List.of("delivered", "retry")) if (o.startsWith(a[3].toLowerCase(Locale.ROOT))) out.add(o);
         } else if (a.length == 3 && a[0].equalsIgnoreCase("delete") && s.hasPermission("discordkitbridge.delete")) {
             out.add("confirm");
+        } else if (a.length == 3 && a[0].equalsIgnoreCase("preview") && s.hasPermission("discordkitbridge.preview")) {
+            plugin.kits().get(a[1]).ifPresent(k -> {
+                for (int i = 1; i <= k.boxCount(); i++) {
+                    String n = String.valueOf(i);
+                    if (n.startsWith(a[2])) out.add(n);
+                }
+            });
         } else if (a.length == 2 && a[0].equalsIgnoreCase("starter") && s.hasPermission("discordkitbridge.give")) {
             for (Player p : Bukkit.getOnlinePlayers()) if (p.getName().toLowerCase(Locale.ROOT).startsWith(a[1].toLowerCase(Locale.ROOT))) out.add(p.getName());
         } else if (a.length == 3 && a[0].equalsIgnoreCase("give") && s.hasPermission("discordkitbridge.give")) {
