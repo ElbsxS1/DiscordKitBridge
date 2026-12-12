@@ -218,7 +218,7 @@ public final class TestMain {
             ok(!Validators.isValidKitName(null), "null");
         });
         test("player names and request ids", () -> {
-            for (String good : List.of("Elber", ".Elber", "Fulano 123", "a_b")) ok(Validators.isValidPlayerName(good), good);
+            for (String good : List.of("Elber", ".Elber", "Fulano 123", "a_b", "+ElbsxS1")) ok(Validators.isValidPlayerName(good), good);
             for (String bad : List.of("", " x", "x ", "a;b", "a\nb", "/kill @a", "x".repeat(33), "§c"))
                 ok(!Validators.isValidPlayerName(bad), "should reject: " + bad);
             ok(Validators.isValidRequestId("discord-123456"), "id");
@@ -234,6 +234,8 @@ public final class TestMain {
                 try { KitRequest.parse(bad); throw new AssertionError("accepted " + bad); } catch (KitRequest.InvalidRequestException expected) { }
             KitRequest ok = KitRequest.parse(Map.of("request_id", "r", "player", "Elber", "platform", "Bedrock", "kit", "VipGuloso"));
             eq(Platform.BEDROCK, ok.platform(), "platform parsed case-insensitively");
+            KitRequest prefixed = KitRequest.parse(Map.of("request_id", "r", "player", "+ElbsxS1", "platform", "bedrock", "kit", "VipGuloso"));
+            eq("+ElbsxS1", prefixed.player(), "Floodgate prefix (+) is accepted on the player field");
         });
 
         section("Autenticação e rate limit");

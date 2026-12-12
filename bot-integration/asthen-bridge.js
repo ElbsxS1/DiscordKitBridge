@@ -16,7 +16,9 @@ const crypto = require('crypto');
 
 const ID_RE = /^[A-Za-z0-9_.:-]{1,64}$/;
 const KIT_RE = /^[A-Za-z0-9_-]{1,32}$/;
-const PLAYER_RE = /^[A-Za-z0-9_. ]{1,32}$/;
+// Nicks Bedrock (via Floodgate) podem vir com um prefixo configurável (ex.: "+"), então o padrão
+// precisa aceitá-lo. Se seu servidor usa outro prefixo, ajuste aqui também.
+const PLAYER_RE = /^[A-Za-z0-9_.+ ]{1,32}$/;
 
 function sha(s) {
   return crypto.createHash('sha256').update(String(s)).digest();

@@ -9,8 +9,13 @@ public final class Validators {
 
     private static final Pattern KIT = Pattern.compile("^[A-Za-z0-9_-]{1,32}$");
     private static final Pattern REQUEST_ID = Pattern.compile("^[A-Za-z0-9_.:-]{1,64}$");
-    /** Java names: [A-Za-z0-9_]{3,16}. Bedrock gamertags may contain spaces. An optional leading prefix is allowed. */
-    private static final Pattern PLAYER = Pattern.compile("^[A-Za-z0-9_. ]{1,32}$");
+    /**
+     * Java names: [A-Za-z0-9_]{3,16}. Bedrock gamertags may contain spaces. An optional leading
+     * prefix is allowed — Floodgate's {@code username-prefix} defaults to "." but is commonly
+     * changed to another punctuation character (e.g. "+") to tell Java and Bedrock names apart,
+     * so "+" is accepted here too.
+     */
+    private static final Pattern PLAYER = Pattern.compile("^[A-Za-z0-9_.+ ]{1,32}$");
 
     /** Names Windows refuses as file names; a kit becomes a file, so they are refused everywhere. */
     private static final Set<String> RESERVED = Set.of(
